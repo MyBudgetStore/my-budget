@@ -1,0 +1,8 @@
+export function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}})}
+export async function sha256(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+function b64u(bytes){let s=btoa(String.fromCharCode(...new Uint8Array(bytes)));return s.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function hmac(data,secret){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign","verify"]);return crypto.subtle.sign("HMAC",key,new TextEncoder().encode(data))}
+export async function signToken(payload,secret){const body=b64u(new TextEncoder().encode(JSON.stringify(payload)));return body+"."+b64u(await hmac(body,secret))}
+export async function verifyToken(token,secret){try{if(!token||!secret)return null;const [body,sig]=token.split(".");const expected=b64u(await hmac(body,secret));if(sig!==expected)return null;const p=JSON.parse(atob(body.replace(/-/g,"+").replace(/_/g,"/")));if(p.exp<Date.now())return null;return p}catch{return null}}
+export function isAdmin(request,env){return !!env.ADMIN_KEY && request.headers.get("Authorization")==="Bearer "+env.ADMIN_KEY}
+export function randomCode(){const alphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";const bytes=crypto.getRandomValues(new Uint8Array(12));let s="";for(let i=0;i<bytes.length;i++){s+=alphabet[bytes[i]%alphabet.length];if(i===3||i===7)s+="-"}return "MB-"+s}
