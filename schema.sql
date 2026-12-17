@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS licenses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code_hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  active INTEGER NOT NULL DEFAULT 1,
+  device1 TEXT,
+  device2 TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_licenses_active ON licenses(active);
