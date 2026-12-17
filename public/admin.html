@@ -1,0 +1,9 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>إدارة أكواد ميزانيتي</title>
+<style>body{font-family:Tahoma,Arial;background:#f4f7f4;color:#17251e;margin:0;padding:22px}.box{max-width:700px;margin:30px auto;background:white;padding:22px;border:1px solid #e5ece6;border-radius:18px}input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #dce5dd;margin:5px}button{background:#24734e;color:white;border:0}pre{white-space:pre-wrap;background:#f4f7f4;padding:12px;border-radius:10px}li{padding:9px;border-bottom:1px solid #eee}</style>
+<div class="box"><h2>لوحة إدارة أكواد ميزانيتي</h2><p>هذه الصفحة للمالك فقط. لا تشارك مفتاح الإدارة مع أي زبون.</p><input id="key" type="password" placeholder="مفتاح الإدارة"><button onclick="load()">دخول</button><button onclick="create()">إنشاء كود جديد</button><pre id="new"></pre><h3>الأكواد</h3><div id="list"></div></div>
+<script>
+async function api(method,body){let r=await fetch('/api/admin/licenses',{method,headers:{'Authorization':'Bearer '+document.querySelector('#key').value,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||'حدث خطأ');return d}
+async function create(){try{let d=await api('POST');document.querySelector('#new').textContent='الكود الجديد: '+d.code+'\nانسخه وأرسله للزبون الآن. لن يظهر كاملاً مرة أخرى.';load()}catch(e){alert(e.message)}}
+async function load(){try{let d=await api('GET');document.querySelector('#list').innerHTML='<ul>'+d.licenses.map(x=>`<li>#${x.id} — ${x.active?'فعال':'موقوف'} — الأجهزة: ${x.devices} — ${x.created_at} ${x.active?`<button onclick="disable(${x.id})">إيقاف</button>`:''}</li>`).join('')+'</ul>'}catch(e){alert(e.message)}}
+async function disable(id){if(!confirm('إيقاف هذا الكود؟'))return;try{await api('DELETE',{id});load()}catch(e){alert(e.message)}}
+</script></html>
